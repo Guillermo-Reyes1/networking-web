@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { middleware } from './middleware'
+import { proxy } from './proxy'
 
 jest.mock('next-auth/jwt', () => ({ getToken: jest.fn() }))
 
@@ -11,7 +11,7 @@ const originalFetch = global.fetch
 const NEW_COOKIE = 'next-auth.session-token=new; Path=/; HttpOnly; SameSite=Lax'
 
 const run = () =>
-  middleware(
+  proxy(
     new NextRequest('http://localhost/dashboard', {
       headers: { cookie: 'next-auth.session-token=old' },
     })
@@ -28,7 +28,7 @@ afterAll(() => {
   global.fetch = originalFetch
 })
 
-describe('middleware', () => {
+describe('proxy', () => {
   it('no session — redirects to login', async () => {
     mockGetToken.mockResolvedValue(null)
     const res = await run()

@@ -10,8 +10,8 @@ function redirectToLogin(request: NextRequest) {
 
 // Server components cannot write cookies, so a refresh token rotated during render would be
 // lost and the user logged out on the next request. Rotate here instead, through NextAuth's
-// session endpoint (Prisma cannot run in the edge runtime), and pass the new cookie to both
-// the browser and the page being rendered.
+// session endpoint (which owns the cookie format), and pass the new cookie to both the browser
+// and the page being rendered.
 async function refreshSession(request: NextRequest) {
   const baseUrl = process.env.NEXTAUTH_URL ?? request.nextUrl.origin
   let setCookies: string[]
@@ -41,7 +41,7 @@ async function refreshSession(request: NextRequest) {
   return response
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = await getToken({ req: request })
 
   if (!token || token.error === 'RefreshTokenExpired') return redirectToLogin(request)

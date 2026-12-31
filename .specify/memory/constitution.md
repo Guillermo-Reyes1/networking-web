@@ -1,7 +1,12 @@
 <!--
 Sync Impact Report
 ==================
-Version change: (new) → 1.0.0
+Version change: 1.0.0 → 1.1.0
+Framework constraint moved from Next.js 14 to Next.js 16 App Router (with React 19).
+Reason: Next.js 14 no longer receives fixes for published security advisories.
+Shared constitution unaffected: it does not name a web framework.
+
+Previous: (new) → 1.0.0
 Initial web-platform constitution derived from shared constitution v1.1.0.
 
 Sections added:
@@ -36,7 +41,7 @@ Deferred items:
 
 ### Tech Stack (locked — no substitutions without constitution amendment)
 
-- **Framework**: Next.js 14 App Router
+- **Framework**: Next.js 16 App Router (React 19)
 - **Language**: TypeScript — `strict: true` enforced via `tsconfig.json`; no `any` unless justified in the plan's Complexity Tracking table
 - **ORM**: Prisma — all database access MUST go through Prisma; raw SQL is prohibited unless justified in the plan's Complexity Tracking table
 - **Database**: PostgreSQL (shared with the API server per shared constitution)
@@ -118,4 +123,4 @@ unless an amendment is ratified.
 Constitution Check section verifying no principle (shared or web-specific) is violated.
 Any violation MUST be justified in the Complexity Tracking table of the plan.
 
-**Version**: 1.0.0 | **Ratified**: 2026-06-09 | **Last Amended**: 2026-06-09
+**Version**: 1.1.0 | **Ratified**: 2026-06-09 | **Last Amended**: 2026-12-31

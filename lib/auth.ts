@@ -80,7 +80,7 @@ export const authOptions: NextAuthOptions = {
 }
 
 // For getServerSession() in server components. They cannot write cookies, so they must never
-// rotate the refresh token; middleware.ts does that before the page renders.
+// rotate the refresh token; proxy.ts does that before the page renders.
 export const serverComponentAuthOptions: NextAuthOptions = {
   ...authOptions,
   callbacks: {
