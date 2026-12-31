@@ -52,7 +52,7 @@ Contacts live under `/dashboard`, which is already protected and is where login 
 
 - **Dates** are stored as PostgreSQL `date` and handled as `YYYY-MM-DD` strings everywhere outside Prisma. They are never formatted through a local-timezone `Date`, which could shift them by a day.
 - **PATCH**: an absent key leaves the field unchanged and `null` clears it. The edit form sends every field, with empty inputs sent as `null`.
-- **Ownership**: every query filters on both `id` and `userId`. Update and delete are single scoped statements, so there is no gap between checking and writing.
+- **Ownership**: every query filters on both `id` and `userId`. Writes are scoped too, not only the lookup before them, so a contact deleted in between returns `404`.
 - **List order**: `createdAt DESC`, then `id DESC`, so paging stays stable when timestamps match.
 
 ### 4. Shared-spec gaps

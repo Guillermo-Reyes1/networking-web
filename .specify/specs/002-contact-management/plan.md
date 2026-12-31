@@ -24,7 +24,7 @@ Add the `Contact` table, the five REST endpoints from `contracts/contacts-api.md
 prisma/schema.prisma              # + Contact model, Priority enum, User.contacts
 prisma/migrations/<ts>_add_contacts/
 lib/
-  api-auth.ts                     # Version + Bearer check shared by contact routes
+  api-request.ts                  # Version + Bearer check and body validation for contact routes
   contacts.ts                     # Zod schemas, Contact type, serializer
   api.ts                          # Server-only REST client for pages and actions
 app/
@@ -80,7 +80,7 @@ model Contact {
 
 ## Phase 2 — API
 
-**`lib/api-auth.ts`** exports one function that returns the user ID or an error response. It checks in this order: version header (`400 UNSUPPORTED_VERSION`), then Bearer token (`401 UNAUTHORIZED`). Responses include the contract's `message` text. The auth routes keep their own checks.
+**`lib/api-request.ts`** exports `authenticate()`, which returns the user ID or an error response, plus `validate()` and `readJson()` for request input. `authenticate()` checks in this order: version header (`400 UNSUPPORTED_VERSION`), then Bearer token (`401 UNAUTHORIZED`). Responses include the contract's `message` text. The auth routes keep their own checks.
 
 **`lib/contacts.ts`**
 - `createContactSchema`: `name` required; all other fields optional and nullable.
@@ -90,11 +90,13 @@ model Contact {
 
 | Endpoint | Behaviour |
 |----------|-----------|
-| `GET /api/contacts` | Validate `page` ≥ 1 and `page_size` 1–100; query rows and count together |
+| `GET /api/contacts` | Validate `page` ≥ 1 and `page_size` 1–100; count first, then query rows only if the page exists |
 | `POST /api/contacts` | Validate, create with `userId` from the token, return `201` |
 | `GET /api/contacts/:id` | Find by `id` and `userId`, or `404` |
-| `PATCH /api/contacts/:id` | Update by `id` and `userId` with only the keys sent; `404` if nothing matched |
+| `PATCH /api/contacts/:id` | Find by `id` and `userId`, or `404`; then update with only the keys sent, using the same scope. No write if no recognised keys were sent. |
 | `DELETE /api/contacts/:id` | `deleteMany` by `id` and `userId`; `404` if the count is 0, else `204` |
+
+IDs are accepted in upper or lower case, because Swift writes UUIDs in uppercase.
 
 Invalid JSON returns `400 VALIDATION_ERROR` with empty `fields`, matching the auth routes.
 

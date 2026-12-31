@@ -10,30 +10,30 @@ description: "Task list for Web Platform Overlay — Contact Management"
 
 ## Phase 0: Prerequisites
 
-- [ ] T001 Owner approves this plan, including the API access approach (spec decision 1) and the gap rules (spec decision 4)
-- [ ] T002 Backport the approved gap rules in the `networking-specs` repo. Do not write to `specs/` or move its pointer from this repo (web constitution, workflow rule 6)
-- [ ] T003 Merge `fix/auth-follow-ups` into `main` and update this branch
+- [x] T001 Owner approves this plan, including the API access approach (spec decision 1) and the gap rules (spec decision 4)
+- [x] T002 Backport the approved gap rules in the `networking-specs` repo. Do not write to `specs/` or move its pointer from this repo (web constitution, workflow rule 6)
+- [x] T003 Merge `fix/auth-follow-ups` into `main` and update this branch
 
 ## Phase 1: Database
 
-- [ ] T004 Add `Priority`, `Contact` and `User.contacts` to `prisma/schema.prisma`
-- [ ] T005 Create the `add_contacts` migration against a local database; confirm the SQL only adds the new enum, table, indexes and foreign key
+- [x] T004 Add `Priority`, `Contact` and `User.contacts` to `prisma/schema.prisma`
+- [x] T005 Create the `add_contacts` migration against a local database; confirm the SQL only adds the new enum, table, indexes and foreign key
 
 ## Phase 2: API foundation
 
-- [ ] T006 [P] `lib/api-auth.ts` with tests: missing version, missing token, invalid token, valid token (FR-013, FR-014)
-- [ ] T007 [P] `lib/contacts.ts` with tests: trimming, length limits, impossible dates such as 2026-02-30, priority values, missing versus `null`, serialized shape (FR-003, FR-011, FR-012, FR-015)
+- [x] T006 [P] `lib/api-request.ts` with tests: missing version, missing token, invalid token, valid token (FR-013, FR-014)
+- [x] T007 [P] `lib/contacts.ts` with tests: trimming, length limits, impossible dates such as 2026-02-30, priority values, missing versus `null`, serialized shape (FR-003, FR-011, FR-012, FR-015)
 
 ## Phase 3: API endpoints
 
 Each route has tests for the happy path, `401` and the errors listed.
 
-- [ ] T008 [US1] `POST /api/contacts`: name only, all fields, missing or blank name, invalid JSON (FR-001–FR-003)
-- [ ] T009 [US2] `GET /api/contacts`: defaults, limits, invalid parameters, empty list, page beyond the last (FR-004)
-- [ ] T010 [P] [US2] `GET /api/contacts/:id`: unknown, malformed and another user's ID return `404` (FR-005, FR-006)
-- [ ] T011 [P] [US3] `PATCH /api/contacts/:id`: partial update, clearing with `null`, empty body, `404` cases (FR-007, FR-008, FR-015)
-- [ ] T012 [P] [US4] `DELETE /api/contacts/:id`: `204`, `404` cases, gone afterwards (FR-009, FR-010)
-- [ ] T013 Check all five endpoints against the contract over HTTP with two users and a local database
+- [x] T008 [US1] `POST /api/contacts`: name only, all fields, missing or blank name, invalid JSON (FR-001–FR-003)
+- [x] T009 [US2] `GET /api/contacts`: defaults, limits, invalid parameters, empty list, page beyond the last (FR-004)
+- [x] T010 [P] [US2] `GET /api/contacts/:id`: unknown, malformed and another user's ID return `404` (FR-005, FR-006)
+- [x] T011 [P] [US3] `PATCH /api/contacts/:id`: partial update, clearing with `null`, empty body, `404` cases (FR-007, FR-008, FR-015)
+- [x] T012 [P] [US4] `DELETE /api/contacts/:id`: `204`, `404` cases, gone afterwards (FR-009, FR-010)
+- [x] T013 Check all five endpoints against the contract over HTTP with two users and a local database
 
 **Checkpoint**: the API is complete and usable by iOS. No UI work starts before this passes.
 
