@@ -1,12 +1,39 @@
 import { type NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { z } from 'zod'
-import { validateCredentials, issueTokenPair, rotateRefreshToken } from './tokens'
+import {
+  isRefreshTokenActive,
+  issueTokenPair,
+  rotateRefreshToken,
+  validateCredentials,
+} from './tokens'
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
 })
+
+const ROTATION_SHARE_MS = 30_000
+const recentRotations = new Map<string, ReturnType<typeof rotateRefreshToken>>()
+
+// A page and its preloaded links, or several tabs, can all arrive with the same expired session.
+// A refresh token works only once, so they share one rotation instead of all but the first being
+// sent to login. Held in memory: sharing does not reach across multiple server instances.
+async function rotateOnce(refreshToken: string) {
+  const recent = recentRotations.get(refreshToken)
+  if (recent) {
+    const result = await recent
+    // The new token may have been revoked since, by signing out.
+    return result && (await isRefreshTokenActive(result.refreshToken)) ? result : null
+  }
+
+  const rotation = rotateRefreshToken(refreshToken)
+  recentRotations.set(refreshToken, rotation)
+  const forget = () => recentRotations.delete(refreshToken)
+  setTimeout(forget, ROTATION_SHARE_MS).unref()
+  rotation.catch(forget)
+  return rotation
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -57,7 +84,7 @@ export const authOptions: NextAuthOptions = {
         return token
       }
 
-      const result = await rotateRefreshToken(token.refreshToken)
+      const result = await rotateOnce(token.refreshToken)
       if (!result) {
         return { ...token, error: 'RefreshTokenExpired' as const }
       }

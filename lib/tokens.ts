@@ -92,6 +92,11 @@ export async function rotateRefreshToken(
   return { accessToken, refreshToken: newToken, accessTokenExpiry: Date.now() + 3600 * 1000 }
 }
 
+export async function isRefreshTokenActive(token: string): Promise<boolean> {
+  const row = await prisma.refreshToken.findUnique({ where: { token } })
+  return row !== null && row.invalidatedAt === null && row.expiresAt > new Date()
+}
+
 export async function invalidateRefreshToken(token: string): Promise<void> {
   await prisma.refreshToken.updateMany({
     where: { token, invalidatedAt: null },
