@@ -1,10 +1,10 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
-import { authOptions } from '@/lib/auth'
+import { serverComponentAuthOptions } from '@/lib/auth'
 import { LogoutButton } from './LogoutButton'
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(serverComponentAuthOptions)
   if (!session) redirect('/login')
   if (session.error === 'RefreshTokenExpired') redirect('/login')
 
