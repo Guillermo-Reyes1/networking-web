@@ -39,18 +39,18 @@ Each route has tests for the happy path, `401` and the errors listed.
 
 ## Phase 4: Web screens
 
-- [ ] T014 `lib/api.ts` with tests: headers sent, `401` redirect, validation errors returned, unexpected status throws
-- [ ] T015 `app/dashboard/contacts/actions.ts` with tests: form data mapping, field errors with submitted values kept, redirect on success
-- [ ] T016 [US2] Contact list on `/dashboard`: empty state, paging, Sign out kept (W1, W7)
-- [ ] T017 [US1] `ContactForm` with tests, and `/dashboard/contacts/new` (W2–W4)
-- [ ] T018 [US3] `/dashboard/contacts/[id]` with edit form and not-found page (W5, W8)
-- [ ] T019 [US4] `DeleteContactButton` with tests: cancel and confirm (W6)
-- [ ] T020 [P] Redirect `/` to `/dashboard`; replace the "Create Next App" title and description
+- [x] T014 `lib/api.ts` with tests: headers sent, `401` redirect, validation errors returned, unexpected status throws
+- [x] T015 `app/dashboard/contacts/actions.ts` with tests: form data mapping, field errors with submitted values kept, redirect on success
+- [x] T016 [US2] Contact list on `/dashboard`: empty state, paging, Sign out kept (W1, W7)
+- [x] T017 [US1] `ContactForm` with tests, and `/dashboard/contacts/new` (W2–W4)
+- [x] T018 [US3] `/dashboard/contacts/[id]` with edit form and not-found page (W5, W8)
+- [x] T019 [US4] `DeleteContactButton` with tests: cancel and confirm (W6)
+- [x] T020 [P] Redirect `/` to `/dashboard`; replace the "Create Next App" title and description
 
 ## Phase 5: Validation and release
 
-- [ ] T021 Jest, type check, lint and build pass
-- [ ] T022 Run W1–W9 in a real browser against a local database; check narrow screens
+- [x] T021 Jest, type check, lint and build pass
+- [x] T022 Run W1–W9 in a real browser against a local database; check narrow screens
 - [ ] T023 Owner approves; apply the migration to Neon with `prisma migrate deploy`
 - [ ] T024 Open the pull request
 

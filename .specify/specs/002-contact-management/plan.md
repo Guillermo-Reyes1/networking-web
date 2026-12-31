@@ -27,6 +27,7 @@ lib/
   api-request.ts                  # Version + Bearer check and body validation for contact routes
   contacts.ts                     # Zod schemas, Contact type, serializer
   api.ts                          # Server-only REST client for pages and actions
+  session.ts                      # Reads the session cookie; shared with sign-out
 app/
   page.tsx                        # Redirect to /dashboard
   api/contacts/
@@ -103,9 +104,11 @@ Invalid JSON returns `400 VALIDATION_ERROR` with empty `fields`, matching the au
 ## Phase 3 — Web screens
 
 - **`lib/api.ts`** calls the API at `NEXTAUTH_URL` with `cache: 'no-store'`. It redirects to `/login` on `401`, returns validation errors to the caller, and throws on unexpected statuses.
-- **Server actions** turn form data into the API body (empty inputs become `null`), then redirect to the list on success. On a validation error they return the field errors and the submitted values, so nothing typed is lost.
+- **Server actions** turn form data into the API body (empty inputs become `null`), then redirect to the list on success. On a validation error or a failed request they return the submitted values with the errors, so nothing typed is lost.
 - **`ContactForm`** uses `useActionState`, native date inputs and a priority select with a "None" option.
 - **List page** treats an invalid `?page=` as page 1. A page beyond the last redirects to the last page.
+
+- **Session renewal**: the list preloads many links, so an expired session can arrive on several requests at once. `lib/auth.ts` shares one refresh-token rotation between them for 30 seconds. This is held in memory, so it does not reach across multiple server instances; revisit it when choosing a host.
 
 ## Phase 4 — Validation
 
