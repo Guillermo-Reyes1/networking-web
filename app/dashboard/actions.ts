@@ -7,7 +7,7 @@ import { invalidateRefreshToken } from '@/lib/tokens'
 export async function logoutAction(): Promise<void> {
   // getToken() reads the session from req.cookies; it does not parse the Cookie header.
   const token = await getToken({
-    req: { cookies: cookies(), headers: headers() } as unknown as Parameters<typeof getToken>[0]['req'],
+    req: { cookies: await cookies(), headers: await headers() } as unknown as Parameters<typeof getToken>[0]['req'],
     secret: process.env.NEXTAUTH_SECRET!,
   })
   if (token?.refreshToken) {

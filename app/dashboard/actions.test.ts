@@ -3,8 +3,8 @@ import { logoutAction } from './actions'
 
 const mockCookies = jest.fn()
 jest.mock('next/headers', () => ({
-  cookies: () => ({ getAll: mockCookies }),
-  headers: () => new Headers(),
+  cookies: async () => ({ getAll: mockCookies }),
+  headers: async () => new Headers(),
 }))
 jest.mock('@/lib/tokens', () => ({ invalidateRefreshToken: jest.fn() }))
 
