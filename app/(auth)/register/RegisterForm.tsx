@@ -13,6 +13,26 @@ const schema = z.object({
 
 type FieldErrors = { email?: string; password?: string }
 
+// Registration returns a token pair for non-web clients. The web session gets its own pair from
+// signIn(), so revoke this one instead of leaving it valid for 30 days. Failure must not block
+// sign-in: the account already exists.
+async function revokeUnusedTokens(res: Response) {
+  try {
+    const { access_token, refresh_token } = await res.json()
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sync-Version': '1',
+        Authorization: `Bearer ${access_token}`,
+      },
+      body: JSON.stringify({ refresh_token }),
+    })
+  } catch {
+    // Best effort; the token still expires on its own.
+  }
+}
+
 export function RegisterForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -45,6 +65,7 @@ export function RegisterForm() {
       })
 
       if (res.status === 201) {
+        await revokeUnusedTokens(res)
         await signIn('credentials', { email, password, callbackUrl: '/dashboard' })
         return
       }

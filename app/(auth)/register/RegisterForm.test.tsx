@@ -50,8 +50,16 @@ describe('RegisterForm', () => {
     expect(mockSignIn).not.toHaveBeenCalled()
   })
 
-  it('201 response — calls signIn with correct args', async () => {
-    ;(global.fetch as jest.Mock).mockResolvedValue({ status: 201 })
+  it.each([
+    ['succeeds', () => Promise.resolve({ status: 204 })],
+    ['fails', () => Promise.reject(new Error('down'))],
+  ])('201 response — revokes the unused token pair, then signs in (revocation %s)', async (_name, revoke) => {
+    ;(global.fetch as jest.Mock)
+      .mockResolvedValueOnce({
+        status: 201,
+        json: async () => ({ access_token: 'access-1', refresh_token: 'refresh-1' }),
+      })
+      .mockImplementationOnce(revoke)
     mockSignIn.mockResolvedValue(undefined)
 
     render(<RegisterForm />)
@@ -65,6 +73,15 @@ describe('RegisterForm', () => {
         password: 'password123',
         callbackUrl: '/dashboard',
       })
+    })
+    expect(global.fetch).toHaveBeenLastCalledWith('/api/auth/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sync-Version': '1',
+        Authorization: 'Bearer access-1',
+      },
+      body: JSON.stringify({ refresh_token: 'refresh-1' }),
     })
   })
 
