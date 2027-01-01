@@ -46,10 +46,10 @@ export default async function DashboardPage({
           <h1 className="text-2xl font-semibold">Contacts</h1>
           <p className="break-words text-sm text-gray-500 dark:text-gray-400">Signed in as {session.user.email}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-start gap-2">
           <Link
             href="/dashboard/contacts/new"
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="whitespace-nowrap rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             Add contact
           </Link>

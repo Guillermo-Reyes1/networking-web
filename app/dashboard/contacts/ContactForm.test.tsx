@@ -1,11 +1,25 @@
 /**
  * @jest-environment jsdom
  */
+import { Component, type ReactNode } from 'react'
 import '@testing-library/jest-dom'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { redirect } from 'next/navigation'
 import { ContactForm } from './ContactForm'
 
 const action = jest.fn()
+
+// Stands in for Next's redirect handling, which receives redirects as thrown errors.
+class Boundary extends Component<{ children: ReactNode; onError: (digest: string) => void }> {
+  state = { failed: false }
+  static getDerivedStateFromError = () => ({ failed: true })
+  componentDidCatch(error: Error & { digest?: string }) {
+    this.props.onError(error.digest ?? '')
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save contact' }))
 
 const typed = { Company: 'Acme', 'Follow-up date': '2026-02-21', Priority: 'hot', Notes: 'Likes Go' }
@@ -42,13 +56,34 @@ it('request fails — shows a message and keeps everything typed', async () => {
   expectTyped()
 })
 
+it('successful save — lets the redirect through instead of reporting a failure', async () => {
+  action.mockImplementation(async () => redirect('/dashboard'))
+  const caught = jest.fn()
+  render(
+    <Boundary onError={caught}>
+      <ContactForm action={action} />
+    </Boundary>
+  )
+  save()
+  await waitFor(() => expect(caught).toHaveBeenCalledWith(expect.stringContaining('NEXT_REDIRECT')))
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
 it('fills in an existing contact', async () => {
   action.mockResolvedValue({ values: {}, message: 'This contact no longer exists.' })
-  render(<ContactForm action={action} contact={{ name: 'Jane', priority: 'warm', date_met: '2026-02-14', company: null }} />)
+  const contact = {
+    name: 'Jane', company: null, role: 'CTO', where_met: 'HackNYU', date_met: '2026-02-14',
+    follow_up_date: '2026-03-01', priority: 'warm', notes: 'Likes Go',
+  }
+  render(<ContactForm action={action} contact={contact} />)
   expect(screen.getByLabelText(/^Name/)).toHaveValue('Jane')
   expect(screen.getByLabelText('Priority')).toHaveValue('warm')
   expect(screen.getByLabelText('Date met')).toHaveValue('2026-02-14')
   expect(screen.getByLabelText('Company')).toHaveValue('')
+  expect(screen.getByLabelText('Role')).toHaveValue('CTO')
+  expect(screen.getByLabelText('Where you met')).toHaveValue('HackNYU')
+  expect(screen.getByLabelText('Follow-up date')).toHaveValue('2026-03-01')
+  expect(screen.getByLabelText('Notes')).toHaveValue('Likes Go')
   save()
   expect(await screen.findByRole('alert')).toHaveTextContent('This contact no longer exists.')
 })

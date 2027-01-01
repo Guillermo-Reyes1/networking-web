@@ -40,6 +40,7 @@ function Field({ name, label, error, children }: FieldProps) {
 
 const UNREACHABLE =
   'Could not reach the server, so this may not have been saved. Check your connection, or sign in again in another tab, then try again.'
+const CHECK_LIST = ' Check your contact list first, so you do not add the same person twice.'
 
 type Props = {
   // Bind the contact ID in the page, not here: binding during render makes React re-render
@@ -72,7 +73,7 @@ export function ContactForm({ action, contact }: Props) {
         next = await action({ values: {} }, formData)
       } catch (error) {
         unstable_rethrow(error) // redirect() after a save works by throwing
-        next = { values: {}, message: UNREACHABLE }
+        next = { values: {}, message: contact ? UNREACHABLE : UNREACHABLE + CHECK_LIST }
       }
       startTransition(() => setClientState(next))
     })
