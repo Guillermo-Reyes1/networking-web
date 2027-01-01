@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { saveContact } from '../actions'
 import { ContactForm } from '../ContactForm'
 
 export default function NewContactPage() {
@@ -8,7 +9,7 @@ export default function NewContactPage() {
         ← Back to contacts
       </Link>
       <h1 className="text-2xl font-semibold">Add contact</h1>
-      <ContactForm />
+      <ContactForm action={saveContact.bind(null, null)} />
     </main>
   )
 }

@@ -1,5 +1,6 @@
+import { Prisma } from '@prisma/client'
 import { NextRequest, NextResponse } from 'next/server'
-import { authenticate, readJson, validate } from '@/lib/api-request'
+import { authenticate, readJson, unauthorized, validate } from '@/lib/api-request'
 import {
   createContactSchema,
   listContactsSchema,
@@ -43,8 +44,16 @@ export async function POST(request: NextRequest) {
   const body = validate(createContactSchema, await readJson(request))
   if ('response' in body) return body.response
 
-  const contact = await prisma.contact.create({
-    data: { ...toContactData(body.data), name: body.data.name, userId },
-  })
-  return NextResponse.json(serializeContact(contact), { status: 201 })
+  try {
+    const contact = await prisma.contact.create({
+      data: { ...toContactData(body.data), name: body.data.name, userId },
+    })
+    return NextResponse.json(serializeContact(contact), { status: 201 })
+  } catch (error) {
+    // The token is valid but its user no longer exists.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+      return unauthorized()
+    }
+    throw error
+  }
 }

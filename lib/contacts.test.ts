@@ -62,6 +62,15 @@ describe('partial updates', () => {
     expect(data).not.toHaveProperty('unknown')
   })
 
+  it('maps each field to its own column', () => {
+    const input = { where_met: 'HackNYU', date_met: '2026-02-14', follow_up_date: '2026-03-01' }
+    expect(toContactData(updateContactSchema.parse(input))).toEqual({
+      whereMet: 'HackNYU',
+      dateMet: new Date('2026-02-14'),
+      followUpDate: new Date('2026-03-01'),
+    })
+  })
+
   it('does not allow clearing the name', () => {
     expect(updateContactSchema.safeParse({ name: null }).success).toBe(false)
   })

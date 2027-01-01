@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { verifyAccessToken } from './tokens'
 
+export const unauthorized = () =>
+  NextResponse.json(
+    { error: 'UNAUTHORIZED', message: 'A valid access token is required.' },
+    { status: 401 }
+  )
+
 // Returns the authenticated user's ID, or the error response to send.
 export function authenticate(request: NextRequest): string | NextResponse {
   if (request.headers.get('x-sync-version') !== '1') {
@@ -15,13 +21,7 @@ export function authenticate(request: NextRequest): string | NextResponse {
   const claims = authorization?.startsWith('Bearer ')
     ? verifyAccessToken(authorization.slice(7))
     : null
-  if (!claims) {
-    return NextResponse.json(
-      { error: 'UNAUTHORIZED', message: 'A valid access token is required.' },
-      { status: 401 }
-    )
-  }
-  return claims.sub
+  return claims ? claims.sub : unauthorized()
 }
 
 // Returns the validated input, or the error response to send.

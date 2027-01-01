@@ -31,3 +31,9 @@ it('confirm — deletes, and shows a message if that fails', async () => {
   expect(mockDelete).toHaveBeenCalledWith('c1')
   expect(await screen.findByRole('alert')).toHaveTextContent('The contact was not deleted.')
 })
+
+it('request fails — shows a message instead of losing the page', async () => {
+  mockDelete.mockRejectedValue(new TypeError('Failed to fetch'))
+  clickDelete(true)
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Could not reach the server/)
+})

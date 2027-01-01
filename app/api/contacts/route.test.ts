@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { NextRequest } from 'next/server'
 import { signAccessToken } from '@/lib/tokens'
 import { GET, POST } from './route'
@@ -91,6 +92,13 @@ describe('POST /api/contacts', () => {
     const { data } = db.create.mock.calls[0][0]
     expect(data).toMatchObject({ name: 'Jane', userId: 'user-1', dateMet: new Date('2026-02-14') })
     expect(data).not.toHaveProperty('user_id')
+  })
+
+  it('user no longer exists — returns 401', async () => {
+    db.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('no user', { code: 'P2003', clientVersion: '5' })
+    )
+    expect((await post({ name: 'Jane' })).status).toBe(401)
   })
 
   it('invalid fields — returns 400 with only those fields', async () => {

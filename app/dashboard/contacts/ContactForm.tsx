@@ -1,10 +1,12 @@
 'use client'
-// "use client" — useActionState shows field errors and the pending state without a page reload
+// "use client" — shows field errors and the pending state, and keeps typed data if a save fails
 
-import { useActionState } from 'react'
-import { saveContact, type ContactFormValues } from './actions'
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from 'react'
+import { unstable_rethrow } from 'next/navigation'
+import type { ContactFormState, ContactFormValues } from './actions'
 
-const inputClass = 'w-full rounded border bg-background px-3 py-2 text-sm'
+const inputClass = 
+  'w-full rounded border border-gray-400 bg-background px-3 py-2 text-sm aria-[invalid=true]:border-red-600 dark:border-gray-500 dark:aria-[invalid=true]:border-red-400'
 
 type FieldProps = {
   name: keyof ContactFormValues
@@ -36,18 +38,55 @@ function Field({ name, label, error, children }: FieldProps) {
   )
 }
 
-export function ContactForm({ id = null, contact = {} }: { id?: string | null; contact?: ContactFormValues }) {
-  const [state, formAction, pending] = useActionState(saveContact.bind(null, id), { values: contact })
-  const { values, fields = {}, message } = state
+const UNREACHABLE =
+  'Could not reach the server, so this may not have been saved. Check your connection, or sign in again in another tab, then try again.'
+
+type Props = {
+  // Bind the contact ID in the page, not here: binding during render makes React re-render
+  // forever on the server when the form is submitted without JavaScript.
+  action: (previous: ContactFormState, formData: FormData) => Promise<ContactFormState>
+  contact?: ContactFormValues
+}
+
+export function ContactForm({ action, contact }: Props) {
+  // formAction handles submits made before, or without, JavaScript.
+  const [serverState, formAction] = useActionState(action, { values: contact ?? {} })
+  const [clientState, setClientState] = useState<ContactFormState>()
+  const [pending, startSaving] = useTransition()
+  const formRef = useRef<HTMLFormElement>(null)
+  const { fields = {}, message } = clientState ?? serverState
+  const { values } = serverState
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [clientState, serverState])
+
+  // With JavaScript, call the action directly: a failed request can then be caught, and the
+  // inputs are never reset, so nothing typed is lost.
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    startSaving(async () => {
+      let next: ContactFormState
+      try {
+        next = await action({ values: {} }, formData)
+      } catch (error) {
+        unstable_rethrow(error) // redirect() after a save works by throwing
+        next = { values: {}, message: UNREACHABLE }
+      }
+      startTransition(() => setClientState(next))
+    })
+  }
+
   const text = (name: keyof ContactFormValues) => values[name] ?? ''
 
   // No `required` or `noValidate`: the API reports a missing name, while the browser still
   // stops half-typed dates, which would otherwise be submitted as empty.
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} onSubmit={handleSubmit} className="space-y-4">
       <Field name="name" label="Name (required)" error={fields.name}>
         {(props) => (
-          <input {...props} defaultValue={text('name')} maxLength={255} aria-required autoFocus={!id} autoComplete="off" />
+          <input {...props} defaultValue={text('name')} maxLength={255} aria-required autoFocus={!contact} autoComplete="off" />
         )}
       </Field>
       <Field name="company" label="Company" error={fields.company}>
@@ -69,8 +108,7 @@ export function ContactForm({ id = null, contact = {} }: { id?: string | null; c
       </div>
       <Field name="priority" label="Priority" error={fields.priority}>
         {(props) => (
-          // React resets the form after an action; a new key makes the select keep its new default.
-          <select {...props} key={text('priority')} defaultValue={text('priority')}>
+          <select {...props} defaultValue={text('priority')}>
             <option value="">None</option>
             <option value="hot">Hot</option>
             <option value="warm">Warm</option>

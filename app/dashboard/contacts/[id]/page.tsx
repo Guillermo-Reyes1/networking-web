@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { callApi, contactPath } from '@/lib/api'
 import type { Contact } from '@/lib/contacts'
+import { saveContact } from '../actions'
 import { ContactForm } from '../ContactForm'
 import { DeleteContactButton } from './DeleteContactButton'
 
@@ -17,7 +18,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
         ← Back to contacts
       </Link>
       <h1 className="break-words text-2xl font-semibold">{contact.name}</h1>
-      <ContactForm id={contact.id} contact={contact} />
+      <ContactForm action={saveContact.bind(null, contact.id)} contact={contact} />
       <DeleteContactButton id={contact.id} name={contact.name} />
     </main>
   )

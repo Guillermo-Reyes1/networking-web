@@ -103,4 +103,9 @@ describe('PATCH', () => {
     )
     expect((await call('PATCH', { body: { name: 'New' } })).status).toBe(404)
   })
+
+  it('other database errors are not reported as 404', async () => {
+    db.update.mockRejectedValue(new Error('down'))
+    await expect(call('PATCH', { body: { name: 'New' } })).rejects.toThrow('down')
+  })
 })
