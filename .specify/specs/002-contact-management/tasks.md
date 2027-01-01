@@ -51,8 +51,8 @@ Each route has tests for the happy path, `401` and the errors listed.
 
 - [x] T021 Jest, type check, lint and build pass
 - [x] T022 Run W1–W9 in a real browser against a local database; check narrow screens
-- [ ] T023 Owner approves; apply the migration to Neon with `prisma migrate deploy`
-- [ ] T024 Open the pull request
+- [x] T023 Owner approves; apply the migration to Neon with `prisma migrate deploy`
+- [x] T024 Open the pull request
 
 ## Order
 
