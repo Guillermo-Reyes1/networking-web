@@ -38,6 +38,8 @@ async function refreshSession(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: request.headers } })
   for (const cookie of setCookies) response.headers.append('set-cookie', cookie)
+  // Static pages are otherwise marked as publicly cacheable, which could share this cookie.
+  response.headers.set('cache-control', 'private, no-store')
   return response
 }
 

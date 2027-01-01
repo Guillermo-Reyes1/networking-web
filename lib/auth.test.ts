@@ -1,5 +1,5 @@
 import type { JWT } from 'next-auth/jwt'
-import { authOptions } from './auth'
+import { authOptions, serverComponentAuthOptions } from './auth'
 
 jest.mock('./tokens', () => ({
   isRefreshTokenActive: jest.fn(),
@@ -59,4 +59,20 @@ describe('jwt callback', () => {
     await expect(readSession('retry')).rejects.toThrow('database down')
     expect(await readSession('retry')).toMatchObject(renewed)
   })
+})
+
+it('server components never rotate, because they cannot save the new cookie', async () => {
+  const token = { accessToken: 'a1', refreshToken: 'rsc', accessTokenExpiry: 0 }
+  const jwt = serverComponentAuthOptions.callbacks!.jwt!
+  expect(await jwt({ token } as Parameters<typeof jwt>[0])).toBe(token)
+  expect(mockRotate).not.toHaveBeenCalled()
+})
+
+it('the session sent to the browser contains no tokens', async () => {
+  const session = authOptions.callbacks!.session!
+  const result = await session({
+    session: { user: {}, expires: '' },
+    token: { sub: 'u1', accessToken: 'a1', refreshToken: 'r1', accessTokenExpiry: 0 },
+  } as unknown as Parameters<typeof session>[0])
+  expect(result).toEqual({ user: { id: 'u1' }, expires: '' })
 })

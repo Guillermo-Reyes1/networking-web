@@ -99,7 +99,6 @@ export const authOptions: NextAuthOptions = {
 
     async session({ session, token }) {
       session.user.id = token.sub!
-      session.accessToken = token.accessToken
       if (token.error) session.error = token.error
       return session
     },
