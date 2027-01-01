@@ -101,7 +101,7 @@ export function RegisterForm() {
             autoComplete="email"
           />
           {fieldErrors.email && (
-            <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.email}</p>
           )}
         </div>
 
@@ -118,11 +118,11 @@ export function RegisterForm() {
             autoComplete="new-password"
           />
           {fieldErrors.password && (
-            <p className="mt-1 text-sm text-red-600">{fieldErrors.password}</p>
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.password}</p>
           )}
         </div>
 
-        {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+        {serverError && <p className="text-sm text-red-600 dark:text-red-400">{serverError}</p>}
 
         <button
           type="submit"
@@ -135,7 +135,7 @@ export function RegisterForm() {
 
       <p className="text-center text-sm">
         Already have an account?{' '}
-        <Link href="/login" className="text-blue-600 hover:underline">
+        <Link href="/login" className="text-blue-600 dark:text-blue-400 hover:underline">
           Sign in
         </Link>
       </p>

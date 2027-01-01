@@ -48,6 +48,7 @@ describe('proxy', () => {
     const res = await run()
     expect(res.headers.get('location')).toBeNull()
     expect(res.headers.getSetCookie()).toContain(NEW_COOKIE)
+    expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(res.headers.get('x-middleware-request-cookie')).toBe('next-auth.session-token=new')
   })
 
