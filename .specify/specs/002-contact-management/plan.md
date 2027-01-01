@@ -105,7 +105,9 @@ Invalid JSON returns `400 VALIDATION_ERROR` with empty `fields`, matching the au
 
 - **`lib/api.ts`** calls the API at `NEXTAUTH_URL` with `cache: 'no-store'`. It redirects to `/login` on `401`, returns validation errors to the caller, and throws on unexpected statuses.
 - **Server actions** turn form data into the API body (empty inputs become `null`), then redirect to the list on success. On a validation error or a failed request they return the submitted values with the errors, so nothing typed is lost.
-- **`ContactForm`** uses `useActionState`, native date inputs and a priority select with a "None" option.
+- **`ContactForm`** uses native date inputs and a priority select with a "None" option. With JavaScript it calls the server action directly, so a failed request or ended session shows a message and keeps the form. Without JavaScript, `useActionState` handles the submit.
+- **Binding the contact ID** happens in the pages, never inside `ContactForm`: binding during render makes React loop forever on the server for submits without JavaScript. Jest cannot reproduce this, so check it with a real no-JavaScript submit.
+- **Large notes**: the server action limit is raised from 1 MB to 5 MB. Larger notes can only be saved through the API.
 - **List page** treats an invalid `?page=` as page 1. A page beyond the last redirects to the last page.
 
 - **Session renewal**: the list preloads many links, so an expired session can arrive on several requests at once. `lib/auth.ts` shares one refresh-token rotation between them for 30 seconds. This is held in memory, so it does not reach across multiple server instances; revisit it when choosing a host.
